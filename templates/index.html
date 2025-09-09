@@ -1,0 +1,56 @@
+{% extends "layout.html" %}
+{% block content %}
+<h2 class="mb-4">My To-Do List</h2>
+
+<form method="POST" action="/add" class="row g-3 mb-4">
+    <div class="col-md-4">
+        <input type="text" name="task" class="form-control" placeholder="Enter task" required>
+    </div>
+    <div class="col-md-3">
+        <input type="date" name="due_date" class="form-control">
+    </div>
+    <div class="col-md-3">
+        <select name="priority" class="form-select">
+            <option value="Low">Low Priority</option>
+            <option value="Medium">Medium Priority</option>
+            <option value="High">High Priority</option>
+        </select>
+    </div>
+    <div class="col-md-2">
+        <button type="submit" class="btn btn-primary w-100">Add</button>
+    </div>
+</form>
+
+<div class="mb-3">
+    <a href="/?filter=all" class="btn btn-secondary btn-sm {% if filter_by=='all' %}active{% endif %}">All</a>
+    <a href="/?filter=pending" class="btn btn-warning btn-sm {% if filter_by=='pending' %}active{% endif %}">Pending</a>
+    <a href="/?filter=completed" class="btn btn-success btn-sm {% if filter_by=='completed' %}active{% endif %}">Completed</a>
+</div>
+
+<p><strong>Total tasks:</strong> {{ total }} | 
+<strong>Pending:</strong> {{ tasks|selectattr('done', 'equalto', False)|list|length }} |
+<strong>Completed:</strong> {{ tasks|selectattr('done', 'equalto', True)|list|length }}</p>
+
+<div class="list-group">
+    {% for task in tasks %}
+        <div class="list-group-item d-flex justify-content-between align-items-center {% if task.done %}list-group-item-success{% endif %}">
+            <div>
+                <h6 class="mb-1">{{ task.task }}</h6>
+                <small>
+                    {% if task.due_date %} 📅 Due: {{ task.due_date }} | {% endif %}
+                    Priority: 
+                    <span class="{% if task.priority=='High' %}text-danger{% elif task.priority=='Medium' %}text-warning{% else %}text-muted{% endif %}">
+                        {{ task.priority }}
+                    </span>
+                </small>
+            </div>
+            <div>
+                {% if not task.done %}
+                    <a href="/complete/{{ loop.index0 }}" class="btn btn-success btn-sm">✔ Complete</a>
+                {% endif %}
+                <a href="/delete/{{ loop.index0 }}" class="btn btn-danger btn-sm">❌ Delete</a>
+            </div>
+        </div>
+    {% endfor %}
+</div>
+{% endblock %}
